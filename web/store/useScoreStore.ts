@@ -84,7 +84,10 @@ export const useScoreStore = create<ScoreState>((set) => ({
     setAutoSync: (status) => set({ isAutoSync: status }),
     fetchScoreFromUrl: async (url) => {
         try {
-            const res = await fetch('http://localhost:5000/api/score/fetch', {
+            const baseUrl = typeof window !== 'undefined'
+                ? `${window.location.protocol}//${window.location.hostname}:5000`
+                : 'http://localhost:5000';
+            const res = await fetch(`${baseUrl}/api/score/fetch`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ url })

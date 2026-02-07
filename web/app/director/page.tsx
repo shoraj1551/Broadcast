@@ -15,7 +15,12 @@ import { useScoreStore } from '@/store/useScoreStore';
 import { drawScoreOverlay, drawAdOverlay, AdPosition } from '@/components/CanvasRenderer';
 import { v4 as uuidv4 } from 'uuid';
 
-const SOCKET_URL = 'http://localhost:5000';
+const getSocketUrl = () => {
+    if (typeof window !== 'undefined') {
+        return `${window.location.protocol}//${window.location.hostname}:5000`;
+    }
+    return 'http://localhost:5000';
+};
 
 interface PeerState {
     peer: SimplePeer.Instance;
@@ -124,7 +129,7 @@ function DirectorContent() {
     useEffect(() => {
         if (!matchId) return; // Wait for matchId
 
-        const newSocket = io(SOCKET_URL);
+        const newSocket = io(getSocketUrl());
         setSocket(newSocket);
 
         newSocket.on('connect', () => newSocket.emit('join-room', matchId, 'director'));

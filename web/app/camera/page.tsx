@@ -7,7 +7,12 @@ import SimplePeer from 'simple-peer';
 import { Maximize, Zap, ZapOff } from 'lucide-react';
 import clsx from 'clsx';
 
-const SOCKET_URL = 'http://localhost:5000';
+const getSocketUrl = () => {
+    if (typeof window !== 'undefined') {
+        return `${window.location.protocol}//${window.location.hostname}:5000`;
+    }
+    return 'http://localhost:5000';
+};
 
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
@@ -64,7 +69,7 @@ function CameraContent() {
                 setStatus('Camera Ready');
 
                 // 2. Connect Socket
-                const newSocket = io(SOCKET_URL);
+                const newSocket = io(getSocketUrl());
                 setSocket(newSocket);
 
                 newSocket.on('connect', () => {

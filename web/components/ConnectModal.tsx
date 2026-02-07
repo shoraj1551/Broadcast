@@ -78,22 +78,27 @@ export default function ConnectModal({ onClose, matchId = 'match-1' }: ConnectMo
 
                         <div className="w-full space-y-2">
                             <label className="text-xs text-gray-500 font-mono uppercase tracking-wider block text-left">
-                                Your Network Address (IP)
+                                Public URL (Tunnel/ngrok)
                             </label>
-                            <div className="flex gap-2">
-                                <div className="relative flex-1">
-                                    <Wifi className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
-                                    <input
-                                        type="text"
-                                        value={ip}
-                                        onChange={(e) => setIp(e.target.value)}
-                                        className="w-full bg-gray-800 border border-gray-700 rounded-lg py-2 pl-10 pr-4 text-white font-mono text-sm focus:ring-2 focus:ring-blue-500 outline-none"
-                                        placeholder="192.168.1.X"
-                                    />
-                                </div>
-                            </div>
+                            <input
+                                type="text"
+                                value={ip}
+                                onChange={(e) => {
+                                    setIp(e.target.value);
+                                    // If it's a full URL, extract origin, else just set IP
+                                    try {
+                                        if (e.target.value.startsWith('http')) {
+                                            setOrigin(new URL(e.target.value).origin);
+                                        } else {
+                                            setOrigin(`${window.location.protocol}//${e.target.value}:3000`);
+                                        }
+                                    } catch (e) { }
+                                }}
+                                className="w-full bg-gray-800 border border-gray-700 rounded-lg py-2 px-3 text-white font-mono text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                                placeholder="Paste your localtunnel URL here..."
+                            />
                             <p className="text-[10px] text-gray-500 text-left">
-                                * Ensure both devices are on the same Wi-Fi. If the QR code doesn't work, verify your IP address.
+                                * Paste the <code>https://...loca.lt</code> link here to generate a working QR code for iPhone.
                             </p>
                         </div>
 
@@ -115,9 +120,9 @@ export default function ConnectModal({ onClose, matchId = 'match-1' }: ConnectMo
                         href={whatsappUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-full flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold py-3 rounded-xl transition-all shadow-lg"
+                        className="w-full flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold py-3 rounded-xl transition-all shadow-lg mt-4"
                     >
-                        <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp" className="w-5 h-5" />
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/WhatsApp.svg/1200px-WhatsApp.svg.png" alt="WhatsApp" className="w-5 h-5" />
                         Share Link via WhatsApp
                     </a>
 
