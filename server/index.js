@@ -60,15 +60,17 @@ io.on('connection', (socket) => {
     socket.on('ice-candidate', (data) => io.to(data.target).emit('ice-candidate', data));
 
     // START STREAMING
-    socket.on('start-stream', ({ rtmpUrl }) => {
+    socket.on('start-stream', ({ rtmpUrl, rtmpUrls }) => {
         if (ffmpegProcess) {
             console.log('Stream already running for this user');
             return;
         }
 
-        console.log(`Starting Stream to: ${rtmpUrl}`);
+        const destinations = rtmpUrls && rtmpUrls.length > 0 ? rtmpUrls : [rtmpUrl];
+        console.log(`Starting Multistream to: ${destinations.join(', ')}`);
 
-        const options = [
+        // Base input options
+        let options = [
             '-i', '-',
             '-c:v', 'libx264',
             '-preset', 'ultrafast',
@@ -78,11 +80,13 @@ io.on('connection', (socket) => {
             '-r', '30',
             '-g', '60',
             '-keyint_min', '60',
-            '-x264opts', 'keyint=60:min-keyint=60:scenecut=-1',
-            '-flvflags', 'no_duration_filesize',
-            '-f', 'flv',
-            rtmpUrl
+            '-x264opts', 'keyint=60:min-keyint=60:scenecut=-1'
         ];
+
+        // Output to multiple destinations
+        destinations.forEach(url => {
+            options.push('-f', 'flv', url);
+        });
 
         ffmpegProcess = spawn(ffmpegPath, options);
 

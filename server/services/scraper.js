@@ -10,33 +10,43 @@ async function fetchMatchScore(url) {
         });
         const $ = cheerio.load(data);
 
-        // Hypothetical Selectors (You will need to inspect CricHeroes/any site for real IDs)
-        // These are placeholders based on common class names
-        const teamA = $('.team-a-name').text().trim() || 'Team A';
-        const teamB = $('.team-b-name').text().trim() || 'Team B';
+        // Resilient Scraping Strategy: Look for specific selectors FIRST, then fall back to body text search
+        let teamA = $('.team-a-name').text().trim();
+        let teamB = $('.team-b-name').text().trim();
+        let scoreText = $('.score-text').first().text().trim() || $('.card-body, .score-card').text().trim();
 
-        const scoreText = $('.score-text').first().text().trim(); // e.g. "120/4 (15.2)"
+        if (!teamA || teamA === 'Team A') {
+            // Fallback: Find <h2> or <h3> that might contain names
+            teamA = $('h2, h3, .team-name').first().text().trim() || 'Team A';
+        }
+
+        // Search for patterns like "123/4" or "Runs: 123" in the whole page if needed
+        const bodyText = $('body').text();
+        const scorePattern = /(\d+)\/(\d+)\s*\((\d+)\.?(\d*)\)/;
+        const fallbackMatch = bodyText.match(scorePattern);
 
         let runs = 0, wickets = 0, overs = 0, balls = 0;
+        const activeMatch = (scoreText.match(scorePattern) || fallbackMatch);
 
-        // Simple Regex for standard "123/4 (10.2)" format
-        const scoreMatch = scoreText.match(/(\d+)\/(\d+)\s*\((\d+)\.?(\d*)\)/);
-        if (scoreMatch) {
-            runs = parseInt(scoreMatch[1]);
-            wickets = parseInt(scoreMatch[2]);
-            const overMajor = parseInt(scoreMatch[3]);
-            const overMinor = parseInt(scoreMatch[4] || 0);
-            overs = overMajor;
-            balls = overMinor;
+        if (activeMatch) {
+            runs = parseInt(activeMatch[1]);
+            wickets = parseInt(activeMatch[2]);
+            overs = parseInt(activeMatch[3]);
+            balls = parseInt(activeMatch[4] || 0);
+        } else {
+            // Even more desperate fallback: Look for "TOTAL: 120"
+            const totalMatch = bodyText.match(/TOTAL[:\s]+(\d+)/i);
+            if (totalMatch) runs = parseInt(totalMatch[1]);
         }
 
         return {
             battingTeam: teamA,
-            bowlingTeam: teamB,
+            bowlingTeam: teamB || 'Team B',
             runs,
             wickets,
             overs,
-            balls
+            balls,
+            timestamp: new Date().toISOString()
         };
     } catch (error) {
         console.error('Scraping Error:', error.message);

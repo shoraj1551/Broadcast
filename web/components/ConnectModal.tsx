@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { X, Smartphone, Wifi, Copy, Check } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import clsx from 'clsx';
 
 interface ConnectModalProps {
     onClose: () => void;
@@ -102,7 +103,22 @@ export default function ConnectModal({ onClose, matchId = 'match-1' }: ConnectMo
                             </p>
                         </div>
 
-                        <div className="w-full pt-2">
+                        <div className="w-full space-y-4 pt-2">
+                            <div className="flex bg-gray-800 p-1 rounded-lg border border-gray-700">
+                                <button
+                                    onClick={() => setOrigin(origin.replace('mode=commentator', '').replace('?&', '?').replace('&&', '&').replace(/\?$/, ''))}
+                                    className={clsx("flex-1 py-1.5 text-[10px] font-bold uppercase rounded-md transition-all", !url.includes('mode=commentator') ? "bg-blue-600 text-white" : "text-gray-500")}
+                                >
+                                    Camera
+                                </button>
+                                <button
+                                    onClick={() => setOrigin(`${origin}${origin.includes('?') ? '&' : '?'}mode=commentator`)}
+                                    className={clsx("flex-1 py-1.5 text-[10px] font-bold uppercase rounded-md transition-all", url.includes('mode=commentator') ? "bg-purple-600 text-white" : "text-gray-500")}
+                                >
+                                    Commentator
+                                </button>
+                            </div>
+
                             <div className="flex items-center gap-2 p-3 bg-gray-800/50 rounded-lg border border-gray-700/50">
                                 <code className="text-xs text-blue-300 flex-1 truncate text-left">{url}</code>
                                 <button
